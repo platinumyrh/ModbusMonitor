@@ -1,0 +1,9 @@
+# Visual Studio 缓存
+.vs/
+
+# 编译产物
+[Bb]in/
+[Oo]bj/
+
+# 个人配置
+*.user
