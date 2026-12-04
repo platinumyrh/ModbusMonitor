@@ -1,4 +1,5 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using MyModbusDemo.Entities;
 using MyModbusDemo.Models;
 using System.IO.Ports;
 
@@ -42,6 +43,7 @@ namespace MyModbusDemo.Data
                     {
                         device.Points.Add(new DevicePoint
                         {
+                            Id = pointConfig.Id,
                             Name = pointConfig.Name,
                             Address = (ushort)pointConfig.Address,
                             Type = pointConfig.Type,

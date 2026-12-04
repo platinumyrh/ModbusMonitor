@@ -1,3 +1,6 @@
+﻿using MyModbusDemo.Entities;
+using MyModbusDemo.Models;
+
 namespace MyModbusDemo
 {
     public partial class MainForm : Form
@@ -73,6 +76,8 @@ namespace MyModbusDemo
             DevicePoller.Stop();
             ModbusHelper.Disconnect();
 
+            LogManager.Write(LogType.Operation, "", "断开连接");
+
             // 采集停了就不会再有读失败来更新状态，这里手动把设备置离线
             foreach (Device device in DeviceStore.Devices)
             {
@@ -96,6 +101,12 @@ namespace MyModbusDemo
         {
             DevicePoller.Stop();
             ModbusHelper.Disconnect();
+
+            // 记录退出并把队列里剩下的日志写进库，Flush 之后不再接收新日志
+            LogManager.Write(LogType.Operation, "", "程序退出");
+            LogManager.Flush();
+            HistoryManager.Flush();
+            AlarmManager.Flush();
         }
     }
 }

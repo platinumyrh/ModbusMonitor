@@ -1,10 +1,273 @@
+﻿using MyModbusDemo.Data;
+using MyModbusDemo.Entities;
+using MyModbusDemo.Models;
+using SkiaSharp;
+
 namespace MyModbusDemo
 {
     public partial class CurvePage : UserControl
     {
+        private readonly System.Windows.Forms.Timer refreshTimer = new System.Windows.Forms.Timer { Interval = 5000 };
+
+        // 列表第 i 项对应 points[i]，标题在 titles[i]
+        private readonly List<DevicePoint> points = new List<DevicePoint>();
+        private readonly List<string> titles = new List<string>();
+
+        // 增量查询用：已经取回来的采样、上次查到的时间点、这些采样对应的勾选组合
+        private readonly List<HistoryData> cache = new List<HistoryData>();
+        private DateTime lastQueryTime;
+        private string cacheKey = "";
+
+        // 同一时间只放一个查询出去；查询途中又有新请求就记下来，等这次回来补查一次
+        private bool querying;
+        private bool reloadPending;
+
         public CurvePage()
         {
+            // ScottPlot 按字体名解析会回退到 Segoe UI，中文会画成方框，这里直接给 typeface
+            // 必须放在 InitializeComponent 之前：标题字体在控件创建时就解析好了
+            ScottPlot.Fonts.DefaultFontStyle = SKTypeface.FromFamilyName("Microsoft YaHei");
+
             InitializeComponent();
+
+            // Y 轴刻度至少隔 60 像素一个，图窄了也不会密密麻麻；刻度文字放大一档
+            Plot_Curve.Plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.NumericAutomatic { MinimumTickSpacing = 60 };
+            Plot_Curve.Plot.Axes.Left.TickLabelStyle.FontSize = 14;
+
+            FillPoints();
+
+            Clb_Points.ItemCheck += Clb_Points_ItemCheck;
+            VisibleChanged += CurvePage_VisibleChanged;
+            refreshTimer.Tick += RefreshTimer_Tick;
+            refreshTimer.Start();
+        }
+
+        private void FillPoints()
+        {
+            foreach (Device device in DeviceStore.Devices)
+            {
+                foreach (DevicePoint point in device.Points)
+                {
+                    points.Add(point);
+                    titles.Add(device.Name + " · " + point.Name + (point.Unit == "" ? "" : "（" + point.Unit + "）"));
+                    Clb_Points.Items.Add(titles[titles.Count - 1]);
+                }
+            }
+
+            // 默认勾第一个，页面打开就有图
+            if (Clb_Points.Items.Count > 0)
+            {
+                Clb_Points.SetItemChecked(0, true);
+            }
+        }
+
+        private void Clb_Points_ItemCheck(object? sender, ItemCheckEventArgs e)
+        {
+            if (e.NewValue == CheckState.Checked)
+            {
+                string unit = points[e.Index].Unit;
+
+                for (int i = 0; i < points.Count; i++)
+                {
+                    if (i == e.Index || !Clb_Points.GetItemChecked(i)) continue;
+
+                    // 单位不同的线不能共用一条 Y 轴，拦下来
+                    if (points[i].Unit != unit)
+                    {
+                        e.NewValue = CheckState.Unchecked;
+                        MessageBox.Show("只能同时勾选相同单位的点位。\n已选单位：" + points[i].Unit + "，这个点位是：" + unit);
+                        return;
+                    }
+                }
+            }
+
+            // ItemCheck 触发时勾选状态还没生效，等它生效完再重画
+            if (IsHandleCreated)
+            {
+                BeginInvoke(new Action(BeginReload));
+            }
+        }
+
+        private void CurvePage_VisibleChanged(object? sender, EventArgs e)
+        {
+            if (Visible) BeginReload();
+        }
+
+        private void RefreshTimer_Tick(object? sender, EventArgs e)
+        {
+            if (Visible) BeginReload();
+        }
+
+        // 事件入口：await 之后的代码仍在 UI 线程上跑，控件照常能改
+        private async void BeginReload()
+        {
+            await ReloadAsync();
+        }
+
+        private async Task ReloadAsync()
+        {
+            if (querying)
+            {
+                reloadPending = true;
+                return;
+            }
+
+            querying = true;
+            try
+            {
+                do
+                {
+                    reloadPending = false;
+                    await ReloadCoreAsync();
+                }
+                while (reloadPending);
+            }
+            finally
+            {
+                querying = false;
+            }
+        }
+
+        // 查最近 1 小时的采样并重画
+        private async Task ReloadCoreAsync()
+        {
+            List<DevicePoint> selected = new List<DevicePoint>();
+            List<string> selectedTitles = new List<string>();
+            List<int> ids = new List<int>();
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                if (!Clb_Points.GetItemChecked(i)) continue;
+
+                selected.Add(points[i]);
+                selectedTitles.Add(titles[i]);
+                ids.Add(points[i].Id);
+            }
+
+            if (selected.Count == 0)
+            {
+                ShowMessage("请在左侧勾选要查看的点位");
+                return;
+            }
+
+            DateTime end = DateTime.Now;
+            DateTime start = end.AddHours(-1);
+
+            // 勾选组合变了就丢掉缓存重新全量查，否则只查上次之后新增的行
+            string key = string.Join(",", ids);
+            bool fullLoad = key != cacheKey;
+
+            if (fullLoad)
+            {
+                cache.Clear();
+                cacheKey = key;
+            }
+
+            try
+            {
+                List<HistoryData> fresh = await HistoryService.QueryAsync(ids, fullLoad ? start : lastQueryTime, end);
+
+                foreach (HistoryData sample in fresh)
+                {
+                    // 同一个时间点的行上次已经全取回来了，别重复进缓存
+                    if (!fullLoad && sample.CollectTime <= lastQueryTime) continue;
+
+                    cache.Add(sample);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("查询历史数据失败：" + ex.Message);
+                return;
+            }
+
+            if (cache.Count > 0)
+            {
+                lastQueryTime = cache[cache.Count - 1].CollectTime;
+            }
+
+            // 滑出 1 小时窗口的旧点丢掉
+            while (cache.Count > 0 && cache[0].CollectTime < start)
+            {
+                cache.RemoveAt(0);
+            }
+
+            Plot_Curve.Plot.Clear();
+
+            int drawn = 0;
+            for (int i = 0; i < selected.Count; i++)
+            {
+                int pointId = selected[i].Id;
+
+                List<double> xs = new List<double>();
+                List<double> ys = new List<double>();
+
+                foreach (HistoryData sample in cache)
+                {
+                    if (sample.PointId != pointId) continue;
+
+                    xs.Add(sample.CollectTime.ToOADate());
+                    ys.Add(sample.Value);
+                }
+
+                if (xs.Count == 0) continue;
+
+                var line = Plot_Curve.Plot.Add.ScatterLine(xs.ToArray(), ys.ToArray());
+                line.LegendText = selectedTitles[i];
+                drawn++;
+            }
+
+            if (drawn == 0)
+            {
+                ShowMessage("最近 1 小时没有采样数据");
+                return;
+            }
+
+            // 只选一个点位时把报警上下限画出来；多条线时阈值各不相同，画出来会乱
+            if (selected.Count == 1)
+            {
+                DevicePoint point = selected[0];
+
+                if (point.HighLimit != null)
+                {
+                    var high = Plot_Curve.Plot.Add.HorizontalLine(point.HighLimit.Value, 1, ScottPlot.Colors.Red, ScottPlot.LinePattern.Dashed);
+                    high.LegendText = "上限 " + point.HighLimit.Value;
+                }
+
+                if (point.LowLimit != null)
+                {
+                    var low = Plot_Curve.Plot.Add.HorizontalLine(point.LowLimit.Value, 1, ScottPlot.Colors.Orange, ScottPlot.LinePattern.Dashed);
+                    low.LegendText = "下限 " + point.LowLimit.Value;
+                }
+            }
+
+            Plot_Curve.Plot.Axes.DateTimeTicksBottom();
+
+            // 查的还是最近 1 小时，但坐标轴只画到有数据的范围，数据攒多了自然铺满
+            DateTime first = cache[0].CollectTime;
+            DateTime last = cache[cache.Count - 1].CollectTime;
+
+            if (last > first)
+            {
+                Plot_Curve.Plot.Axes.SetLimitsX(first.ToOADate(), last.ToOADate());
+            }
+            else
+            {
+                // 只有一个时间点时范围为零，交给 ScottPlot 自己撑开
+                Plot_Curve.Plot.Axes.AutoScaleX();
+            }
+
+            Plot_Curve.Plot.Title(selected.Count == 1 ? selectedTitles[0] : "同单位点位对比");
+            Plot_Curve.Plot.YLabel(selected[0].Unit);
+            Plot_Curve.Plot.ShowLegend();
+            Plot_Curve.Refresh();
+        }
+
+        private void ShowMessage(string message)
+        {
+            Plot_Curve.Plot.Clear();
+            Plot_Curve.Plot.Title(message);
+            Plot_Curve.Refresh();
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using MyModbusDemo.Data;
+using MyModbusDemo.Models;
 
 namespace MyModbusDemo
 {

@@ -1,4 +1,6 @@
 using System.IO.Ports;
+using MyModbusDemo.Entities;
+using MyModbusDemo.Models;
 
 namespace MyModbusDemo
 {
@@ -39,11 +41,13 @@ namespace MyModbusDemo
             try
             {
                 ModbusHelper.ConnectSerial();
+                LogManager.Write(LogType.Operation, "", "连接成功：串口 " + ModbusHelper.SerialPortName + " " + ModbusHelper.BaudRate);
                 MessageBox.Show("连接成功");
                 this.Close();
             }
             catch (Exception ex)
             {
+                LogManager.Write(LogType.Comm, "", "连接失败：" + ex.Message);
                 MessageBox.Show(ex.Message);
             }
         }

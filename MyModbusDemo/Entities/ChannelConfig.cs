@@ -1,4 +1,4 @@
-namespace MyModbusDemo.Models
+namespace MyModbusDemo.Entities
 {
     // 一个连接（IP:端口 或 一个串口），运行时对应一个 ModbusChannel
     public class ChannelConfig

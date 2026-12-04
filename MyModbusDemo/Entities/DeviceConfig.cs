@@ -1,4 +1,4 @@
-namespace MyModbusDemo.Models
+namespace MyModbusDemo.Entities
 {
     // 一台设备（一个从站），挂在某个连接下
     public class DeviceConfig

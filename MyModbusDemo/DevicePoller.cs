@@ -1,4 +1,6 @@
-using Modbus;
+﻿using Modbus;
+using MyModbusDemo.Entities;
+using MyModbusDemo.Models;
 
 namespace MyModbusDemo
 {
@@ -30,6 +32,10 @@ namespace MyModbusDemo
                     {
                         if (token.IsCancellationRequested) break;
 
+                        // 上一轮的状态，用来判断这轮有没有翻转
+                        bool wasOnline = device.IsOnline;
+                        string lastError = device.LastError;
+
                         try
                         {
                             device.LastError = device.ReadAllPoints();
@@ -37,6 +43,8 @@ namespace MyModbusDemo
                             device.IsOnline = true;
                             device.LastCollectTime = DateTime.Now;
                             LastCollectTime = DateTime.Now;
+
+                            LogStatusChange(device, wasOnline, lastError);
 
                             // 值填好以后再做报警判定
                             AlarmManager.Check(device);
@@ -46,6 +54,8 @@ namespace MyModbusDemo
                             // 从站回了错误码，说明通信是通的，只是这次请求不合法
                             device.IsOnline = true;
                             device.LastError = "从站异常码 " + ex.SlaveExceptionCode + "（从站 " + ex.SlaveAddress + "）";
+
+                            LogStatusChange(device, wasOnline, lastError);
                         }
                         catch (ObjectDisposedException)
                         {
@@ -56,8 +66,13 @@ namespace MyModbusDemo
                             // 超时、断连、库内部错误等：标记离线，本轮继续采集其他设备
                             device.IsOnline = false;
                             device.LastError = ex.GetType().Name + "：" + ex.Message;
+
+                            LogStatusChange(device, wasOnline, lastError);
                         }
                     }
+
+                    // 一轮结束：满 10 秒就存一次历史采样
+                    HistoryManager.Sample(devices);
 
                     try
                     {
@@ -69,6 +84,23 @@ namespace MyModbusDemo
                     }
                 }
             });
+        }
+
+        // 只在状态翻转或失败原因变化时记一条，否则离线设备每秒都会写一条日志
+        private static void LogStatusChange(Device device, bool wasOnline, string lastError)
+        {
+            if (device.IsOnline != wasOnline)
+            {
+                LogManager.Write(LogType.Comm, device.Name,
+                    device.IsOnline ? "设备上线" : "设备离线：" + device.LastError);
+            }
+
+            // 离线时失败原因已经写进上一条了，这里只记在线状态下的部分失败
+            if (device.IsOnline && device.LastError != lastError)
+            {
+                LogManager.Write(LogType.Comm, device.Name,
+                    device.LastError == "" ? "读取恢复正常" : "读取失败：" + device.LastError);
+            }
         }
 
         public static void Stop()

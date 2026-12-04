@@ -65,10 +65,14 @@ namespace MyModbusDemo
             Col_AlarmText = new DataGridViewTextBoxColumn();
             Col_AlarmState = new DataGridViewTextBoxColumn();
             Timer_Refresh = new System.Windows.Forms.Timer(components);
+            Grp_Curve = new GroupBox();
+            Cmb_Point = new ComboBox();
+            Plot_Realtime = new ScottPlot.WinForms.FormsPlot();
             Grp_Pump1.SuspendLayout();
             Grp_Pump2.SuspendLayout();
             Grp_Tank.SuspendLayout();
             Grp_Alarm.SuspendLayout();
+            Grp_Curve.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)Dgv_Alarm).BeginInit();
             SuspendLayout();
             // 
@@ -371,12 +375,12 @@ namespace MyModbusDemo
             // 
             // Grp_Alarm
             // 
-            Grp_Alarm.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            Grp_Alarm.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             Grp_Alarm.BackColor = Color.White;
             Grp_Alarm.Controls.Add(Dgv_Alarm);
             Grp_Alarm.Location = new Point(20, 228);
             Grp_Alarm.Name = "Grp_Alarm";
-            Grp_Alarm.Size = new Size(980, 460);
+            Grp_Alarm.Size = new Size(980, 200);
             Grp_Alarm.TabIndex = 4;
             Grp_Alarm.TabStop = false;
             Grp_Alarm.Text = "当前报警";
@@ -395,7 +399,7 @@ namespace MyModbusDemo
             Dgv_Alarm.RowHeadersVisible = false;
             Dgv_Alarm.RowTemplate.Height = 26;
             Dgv_Alarm.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            Dgv_Alarm.Size = new Size(956, 426);
+            Dgv_Alarm.Size = new Size(956, 164);
             Dgv_Alarm.TabIndex = 0;
             // 
             // Col_AlarmTime
@@ -438,11 +442,42 @@ namespace MyModbusDemo
             Timer_Refresh.Interval = 500;
             Timer_Refresh.Tick += Timer_Refresh_Tick;
             // 
+            // Grp_Curve
+            // 
+            Grp_Curve.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            Grp_Curve.BackColor = Color.White;
+            Grp_Curve.Controls.Add(Plot_Realtime);
+            Grp_Curve.Controls.Add(Cmb_Point);
+            Grp_Curve.Location = new Point(20, 438);
+            Grp_Curve.Name = "Grp_Curve";
+            Grp_Curve.Size = new Size(980, 256);
+            Grp_Curve.TabIndex = 5;
+            Grp_Curve.TabStop = false;
+            Grp_Curve.Text = "实时曲线";
+            // 
+            // Cmb_Point
+            // 
+            Cmb_Point.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            Cmb_Point.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmb_Point.Location = new Point(12, 26);
+            Cmb_Point.Name = "Cmb_Point";
+            Cmb_Point.Size = new Size(260, 28);
+            Cmb_Point.TabIndex = 0;
+            // 
+            // Plot_Realtime
+            // 
+            Plot_Realtime.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            Plot_Realtime.Location = new Point(12, 62);
+            Plot_Realtime.Name = "Plot_Realtime";
+            Plot_Realtime.Size = new Size(956, 182);
+            Plot_Realtime.TabIndex = 1;
+            // 
             // MonitorPage
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 244, 246);
+            Controls.Add(Grp_Curve);
             Controls.Add(Grp_Alarm);
             Controls.Add(Grp_Tank);
             Controls.Add(Grp_Pump2);
@@ -454,6 +489,7 @@ namespace MyModbusDemo
             Grp_Pump2.ResumeLayout(false);
             Grp_Tank.ResumeLayout(false);
             Grp_Alarm.ResumeLayout(false);
+            Grp_Curve.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)Dgv_Alarm).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -497,5 +533,8 @@ namespace MyModbusDemo
         private DataGridViewTextBoxColumn Col_AlarmText;
         private DataGridViewTextBoxColumn Col_AlarmState;
         private System.Windows.Forms.Timer Timer_Refresh;
+        private GroupBox Grp_Curve;
+        private ComboBox Cmb_Point;
+        private ScottPlot.WinForms.FormsPlot Plot_Realtime;
     }
 }

@@ -1,4 +1,6 @@
-namespace MyModbusDemo.Models
+﻿using MyModbusDemo.Models;
+
+namespace MyModbusDemo.Entities
 {
     // 一个采集点，属于某台设备
     public class DevicePointConfig

@@ -1,4 +1,5 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using MyModbusDemo.Entities;
 using MyModbusDemo.Models;
 
 namespace MyModbusDemo.Data
@@ -10,6 +11,12 @@ namespace MyModbusDemo.Data
         public DbSet<DeviceConfig> Devices { get; set; } = null!;
 
         public DbSet<DevicePointConfig> DevicePoints { get; set; } = null!;
+
+        public DbSet<LogEntry> LogEntries { get; set; } = null!;
+
+        public DbSet<HistoryData> HistoryData { get; set; } = null!;
+
+        public DbSet<AlarmRecord> AlarmRecords { get; set; } = null!;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

@@ -28,33 +28,66 @@ namespace MyModbusDemo
         /// </summary>
         private void InitializeComponent()
         {
+            Panel_Left = new Panel();
+            Clb_Points = new CheckedListBox();
+            Lable_Points = new Label();
             Panel_Curve = new Panel();
-            Lable_CurvePlaceholder = new Label();
+            Plot_Curve = new ScottPlot.WinForms.FormsPlot();
+            Panel_Left.SuspendLayout();
             Panel_Curve.SuspendLayout();
             SuspendLayout();
             // 
+            // Panel_Left
+            // 
+            Panel_Left.BackColor = Color.White;
+            Panel_Left.Controls.Add(Clb_Points);
+            Panel_Left.Controls.Add(Lable_Points);
+            Panel_Left.Dock = DockStyle.Left;
+            Panel_Left.Location = new Point(0, 0);
+            Panel_Left.Name = "Panel_Left";
+            Panel_Left.Padding = new Padding(12);
+            Panel_Left.Size = new Size(260, 704);
+            Panel_Left.TabIndex = 1;
+            // 
+            // Clb_Points
+            // 
+            Clb_Points.CheckOnClick = true;
+            Clb_Points.Dock = DockStyle.Fill;
+            Clb_Points.FormattingEnabled = true;
+            Clb_Points.IntegralHeight = false;
+            Clb_Points.Location = new Point(12, 40);
+            Clb_Points.Name = "Clb_Points";
+            Clb_Points.Size = new Size(236, 652);
+            Clb_Points.TabIndex = 1;
+            // 
+            // Lable_Points
+            // 
+            Lable_Points.Dock = DockStyle.Top;
+            Lable_Points.Location = new Point(12, 12);
+            Lable_Points.Name = "Lable_Points";
+            Lable_Points.Size = new Size(236, 28);
+            Lable_Points.TabIndex = 0;
+            Lable_Points.Text = "点位（只能勾选相同单位的）";
+            Lable_Points.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // Panel_Curve
             // 
-            Panel_Curve.BackColor = Color.FromArgb(24, 30, 40);
-            Panel_Curve.Controls.Add(Lable_CurvePlaceholder);
+            Panel_Curve.BackColor = Color.White;
+            Panel_Curve.Controls.Add(Plot_Curve);
             Panel_Curve.Dock = DockStyle.Fill;
-            Panel_Curve.Location = new Point(20, 20);
+            Panel_Curve.Location = new Point(260, 0);
             Panel_Curve.Name = "Panel_Curve";
-            Panel_Curve.Padding = new Padding(20);
-            Panel_Curve.Size = new Size(980, 664);
+            Panel_Curve.Padding = new Padding(12);
+            Panel_Curve.Size = new Size(760, 704);
             Panel_Curve.TabIndex = 0;
             // 
-            // Lable_CurvePlaceholder
+            // Plot_Curve
             // 
-            Lable_CurvePlaceholder.Dock = DockStyle.Fill;
-            Lable_CurvePlaceholder.Font = new Font("微软雅黑", 11F);
-            Lable_CurvePlaceholder.ForeColor = Color.FromArgb(140, 150, 165);
-            Lable_CurvePlaceholder.Location = new Point(20, 20);
-            Lable_CurvePlaceholder.Name = "Lable_CurvePlaceholder";
-            Lable_CurvePlaceholder.Size = new Size(940, 624);
-            Lable_CurvePlaceholder.TabIndex = 0;
-            Lable_CurvePlaceholder.Text = "历史曲线（待接入 ScottPlot）";
-            Lable_CurvePlaceholder.TextAlign = ContentAlignment.MiddleCenter;
+            Plot_Curve.Dock = DockStyle.Fill;
+            Plot_Curve.Location = new Point(12, 12);
+            Plot_Curve.Name = "Plot_Curve";
+            Plot_Curve.Size = new Size(736, 680);
+            Plot_Curve.TabIndex = 0;
             // 
             // CurvePage
             // 
@@ -62,15 +95,20 @@ namespace MyModbusDemo
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 244, 246);
             Controls.Add(Panel_Curve);
+            Controls.Add(Panel_Left);
             Name = "CurvePage";
             Size = new Size(1020, 704);
+            Panel_Left.ResumeLayout(false);
             Panel_Curve.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
+        private Panel Panel_Left;
+        private CheckedListBox Clb_Points;
+        private Label Lable_Points;
         private Panel Panel_Curve;
-        private Label Lable_CurvePlaceholder;
+        private ScottPlot.WinForms.FormsPlot Plot_Curve;
     }
 }

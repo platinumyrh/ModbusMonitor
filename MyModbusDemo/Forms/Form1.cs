@@ -1,4 +1,6 @@
-﻿namespace MyModbusDemo
+﻿using MyModbusDemo.Models;
+
+namespace MyModbusDemo
 {
     public partial class Form1 : Form
     {

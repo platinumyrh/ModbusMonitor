@@ -2,7 +2,7 @@
 using System.IO.Ports;
 using Modbus;
 
-namespace MyModbusDemo
+namespace MyModbusDemo.Models
 {
     // 一台设备 = 一个从站 + 一组采集点，内部自己持有一个连接通道
     public class Device
@@ -118,7 +118,12 @@ namespace MyModbusDemo
                 catch (SlaveException)
                 {
                     // 块里只有一个点时逐点读就是原样再读一次，直接抛出去
-                    if (j - i == 1) throw;
+                    if (j - i == 1)
+                    {
+                        // 这轮没读到就把旧值删掉：留着的话，历史采样和报警判定会把它当本轮的新值
+                        LatestValues.TryRemove(sorted[i], out _);
+                        throw;
+                    }
 
                     // 从站回了异常码才降级逐点读，把配置错的点和正常的点分开
                     // 超时、断连不降级：设备根本没回话，逐点读只会把等待时间按点数翻倍
@@ -166,6 +171,9 @@ namespace MyModbusDemo
                 catch (SlaveException ex)
                 {
                     failures.Add(point.Name + "（从站异常码 " + ex.SlaveExceptionCode + "）");
+
+                    // 同上：失败点位不留旧值
+                    LatestValues.TryRemove(point, out _);
                 }
             }
 
