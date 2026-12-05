@@ -41,6 +41,7 @@ namespace MyModbusDemo
             Timer_Refresh = new System.Windows.Forms.Timer(components);
             Grp_Curve = new GroupBox();
             Cmb_Point = new ComboBox();
+            Btn_ResetView = new Button();
             Plot_Realtime = new ScottPlot.WinForms.FormsPlot();
             Grp_Alarm.SuspendLayout();
             Grp_Curve.SuspendLayout();
@@ -142,6 +143,7 @@ namespace MyModbusDemo
             Grp_Curve.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             Grp_Curve.BackColor = Color.White;
             Grp_Curve.Controls.Add(Plot_Realtime);
+            Grp_Curve.Controls.Add(Btn_ResetView);
             Grp_Curve.Controls.Add(Cmb_Point);
             Grp_Curve.Location = new Point(20, 492);
             Grp_Curve.Name = "Grp_Curve";
@@ -158,6 +160,17 @@ namespace MyModbusDemo
             Cmb_Point.Name = "Cmb_Point";
             Cmb_Point.Size = new Size(260, 28);
             Cmb_Point.TabIndex = 0;
+            // 
+            // Btn_ResetView
+            // 
+            Btn_ResetView.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            Btn_ResetView.Location = new Point(868, 26);
+            Btn_ResetView.Name = "Btn_ResetView";
+            Btn_ResetView.Size = new Size(100, 28);
+            Btn_ResetView.TabIndex = 2;
+            Btn_ResetView.Text = "回位";
+            Btn_ResetView.UseVisualStyleBackColor = true;
+            Btn_ResetView.Click += Btn_ResetView_Click;
             // 
             // Plot_Realtime
             // 
@@ -199,6 +212,7 @@ namespace MyModbusDemo
         private System.Windows.Forms.Timer Timer_Refresh;
         private GroupBox Grp_Curve;
         private ComboBox Cmb_Point;
+        private Button Btn_ResetView;
         private ScottPlot.WinForms.FormsPlot Plot_Realtime;
     }
 }

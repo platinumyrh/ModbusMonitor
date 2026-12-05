@@ -30,6 +30,7 @@ namespace MyModbusDemo
         {
             Panel_Left = new Panel();
             Clb_Points = new CheckedListBox();
+            Btn_ResetView = new Button();
             Chk_ShowDeleted = new CheckBox();
             Lable_Points = new Label();
             Panel_Curve = new Panel();
@@ -42,6 +43,7 @@ namespace MyModbusDemo
             // 
             Panel_Left.BackColor = Color.White;
             Panel_Left.Controls.Add(Clb_Points);
+            Panel_Left.Controls.Add(Btn_ResetView);
             Panel_Left.Controls.Add(Chk_ShowDeleted);
             Panel_Left.Controls.Add(Lable_Points);
             Panel_Left.Dock = DockStyle.Left;
@@ -59,8 +61,19 @@ namespace MyModbusDemo
             Clb_Points.IntegralHeight = false;
             Clb_Points.Location = new Point(12, 40);
             Clb_Points.Name = "Clb_Points";
-            Clb_Points.Size = new Size(236, 628);
+            Clb_Points.Size = new Size(236, 594);
             Clb_Points.TabIndex = 1;
+            // 
+            // Btn_ResetView
+            // 
+            Btn_ResetView.Dock = DockStyle.Bottom;
+            Btn_ResetView.Location = new Point(12, 634);
+            Btn_ResetView.Name = "Btn_ResetView";
+            Btn_ResetView.Size = new Size(236, 34);
+            Btn_ResetView.TabIndex = 3;
+            Btn_ResetView.Text = "回位";
+            Btn_ResetView.UseVisualStyleBackColor = true;
+            Btn_ResetView.Click += Btn_ResetView_Click;
             // 
             // Chk_ShowDeleted
             // 
@@ -120,6 +133,7 @@ namespace MyModbusDemo
 
         private Panel Panel_Left;
         private CheckedListBox Clb_Points;
+        private Button Btn_ResetView;
         private CheckBox Chk_ShowDeleted;
         private Label Lable_Points;
         private Panel Panel_Curve;

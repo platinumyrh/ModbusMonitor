@@ -7,8 +7,14 @@ namespace MyModbusDemo
     // 一个通道一个采集循环：同一连接不能并发发请求，多个从站靠切 SlaveId 串行读
     public static class DevicePoller
     {
+        // 掉线后每隔这么久重连一次，一直试到连上
+        private const int ReconnectIntervalSeconds = 5;
+
         private static CancellationTokenSource? cts;
         private static Task? pollTask;
+
+        // 下一次重连的时间，只在采集线程里读写
+        private static DateTime nextReconnectTime;
 
         public static DateTime LastCollectTime { get; private set; }
 
@@ -28,6 +34,12 @@ namespace MyModbusDemo
             {
                 while (!token.IsCancellationRequested)
                 {
+                    // 用户没点断开、但连接已经掉了：按原参数重连，没连上之前下面的采集每台都会立刻抛异常
+                    if (ModbusHelper.WantConnected && !ModbusHelper.IsConnected && DateTime.Now >= nextReconnectTime)
+                    {
+                        TryReconnect();
+                    }
+
                     // 每轮取一份快照：设备管理页增删设备不用停采集
                     Device[] devices = DeviceStore.Snapshot();
 
@@ -95,9 +107,35 @@ namespace MyModbusDemo
             });
         }
 
-        // 只在状态翻转或失败原因变化时记一条，否则离线设备每秒都会写一条日志
-        private static void LogStatusChange(Device device, bool wasOnline, string lastError)
+        // 重连一次：成功就清零计数，失败就排下一次；日志只在开始、成功、每 10 次失败时写，避免刷屏
+        private static void TryReconnect()
         {
+            ModbusHelper.ReconnectAttempts++;
+            int attempt = ModbusHelper.ReconnectAttempts;
+
+            if (attempt == 1)
+            {
+                LogManager.Write(LogType.Comm, "", "连接已断开，开始自动重连");
+            }
+
+            if (ModbusHelper.TryReconnect())
+            {
+                LogManager.Write(LogType.Comm, "", "第 " + attempt + " 次重连成功");
+                ModbusHelper.ReconnectAttempts = 0;
+                nextReconnectTime = default;
+                return;
+            }
+
+            nextReconnectTime = DateTime.Now.AddSeconds(ReconnectIntervalSeconds);
+
+            if (attempt % 10 == 0)
+            {
+                LogManager.Write(LogType.Comm, "", "已重连 " + attempt + " 次仍失败：" + ModbusHelper.LastReconnectError);
+            }
+        }
+
+        // 只在状态翻转或失败原因变化时记一条，否则离线设备每秒都会写一条日志
+        private static void LogStatusChange(Device device, bool wasOnline, string lastError)        {
             if (device.IsOnline != wasOnline)
             {
                 LogManager.Write(LogType.Comm, device.Name,

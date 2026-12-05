@@ -28,6 +28,12 @@ namespace MyModbusDemo
         // 重建列表期间逐个恢复勾选会触发 ItemCheck，这个标志用来屏蔽那期间的校验和重查
         private bool rebuilding;
 
+        // 用户拖动或滚轮改过视图：重画时保留他的范围，不再套数据首尾；点"回位"或双击才恢复跟随
+        private bool viewAdjusted;
+
+        // 相邻两次采样隔超过这么久就当中间断过：正常 10 秒存一次，一轮采集最多再拖一两秒
+        private const int GapSeconds = 25;
+
         public CurvePage()
         {
             // ScottPlot 按字体名解析会回退到 Segoe UI，中文会画成方框，这里直接给 typeface
@@ -46,6 +52,11 @@ namespace MyModbusDemo
             VisibleChanged += CurvePage_VisibleChanged;
             refreshTimer.Tick += RefreshTimer_Tick;
             refreshTimer.Start();
+
+            // ScottPlot 没有坐标轴变化事件，只能从鼠标动作判断用户动过视图
+            Plot_Curve.MouseMove += (s, e) => { if (e.Button != MouseButtons.None) viewAdjusted = true; };
+            Plot_Curve.MouseWheel += (s, e) => viewAdjusted = true;
+            Plot_Curve.MouseDoubleClick += (s, e) => viewAdjusted = false;
         }
 
         // 重建勾选列表：设备清单变了、或者开关切换时跑；之前勾选的点位按 Id 放回原位
@@ -105,6 +116,13 @@ namespace MyModbusDemo
         private void Chk_ShowDeleted_CheckedChanged(object? sender, EventArgs e)
         {
             FillPoints();
+            BeginReload();
+        }
+
+        // 回位：丢掉用户拖出来的范围，下一次重画回到数据首尾
+        private void Btn_ResetView_Click(object? sender, EventArgs e)
+        {
+            viewAdjusted = false;
             BeginReload();
         }
 
@@ -217,6 +235,9 @@ namespace MyModbusDemo
             {
                 cache.Clear();
                 cacheKey = key;
+
+                // 换了一组点位，之前拖出来的范围对新图没意义
+                viewAdjusted = false;
             }
 
             try
@@ -248,6 +269,9 @@ namespace MyModbusDemo
                 cache.RemoveAt(0);
             }
 
+            // 重画前把用户拖过的范围存下来，画完原样恢复；否则每 5 秒就被打回默认位置
+            ScottPlot.AxisLimits? keep = viewAdjusted ? Plot_Curve.Plot.Axes.GetLimits() : null;
+
             Plot_Curve.Plot.Clear();
 
             int drawn = 0;
@@ -255,22 +279,41 @@ namespace MyModbusDemo
             {
                 int pointId = selected[i].Id;
 
-                List<double> xs = new List<double>();
-                List<double> ys = new List<double>();
+                // 中间断过的地方拆成多段，段与段之间不连线：库里那段时间本来就没有采样
+                List<List<double>> segmentsX = new List<List<double>>();
+                List<List<double>> segmentsY = new List<List<double>>();
+
+                DateTime lastTime = DateTime.MinValue;
 
                 foreach (HistoryData sample in cache)
                 {
                     if (sample.PointId != pointId) continue;
 
-                    xs.Add(sample.CollectTime.ToOADate());
-                    ys.Add(sample.Value);
+                    // 相邻两次采样隔得比正常间隔久得多，说明中间断过，从这里另起一段
+                    if (segmentsX.Count == 0 || (sample.CollectTime - lastTime).TotalSeconds > GapSeconds)
+                    {
+                        segmentsX.Add(new List<double>());
+                        segmentsY.Add(new List<double>());
+                    }
+
+                    lastTime = sample.CollectTime;
+
+                    segmentsX[segmentsX.Count - 1].Add(sample.CollectTime.ToOADate());
+                    segmentsY[segmentsY.Count - 1].Add(sample.Value);
                 }
 
-                if (xs.Count == 0) continue;
+                // 一个点位固定一个颜色：拆出来的各段都传同一个，否则每段各拿一个调色板颜色
+                ScottPlot.Color color = Plot_Curve.Plot.Add.GetNextColor();
 
-                var line = Plot_Curve.Plot.Add.ScatterLine(xs.ToArray(), ys.ToArray());
-                line.LegendText = selectedTitles[i];
-                drawn++;
+                for (int s = 0; s < segmentsX.Count; s++)
+                {
+                    var line = Plot_Curve.Plot.Add.ScatterLine(ToStepX(segmentsX[s]), ToStepY(segmentsY[s]), color);
+
+                    // 只有第一段带图例，否则同一个点位会在图例里出现多次
+                    if (s == 0) line.LegendText = selectedTitles[i];
+
+                    drawn++;
+                }
             }
 
             if (drawn == 0)
@@ -303,7 +346,11 @@ namespace MyModbusDemo
             DateTime first = cache[0].CollectTime;
             DateTime last = cache[cache.Count - 1].CollectTime;
 
-            if (last > first)
+            if (keep != null)
+            {
+                Plot_Curve.Plot.Axes.SetLimits(keep.Value);
+            }
+            else if (last > first)
             {
                 Plot_Curve.Plot.Axes.SetLimitsX(first.ToOADate(), last.ToOADate());
             }
@@ -317,6 +364,34 @@ namespace MyModbusDemo
             Plot_Curve.Plot.YLabel(selected[0].Unit);
             Plot_Curve.Plot.ShowLegend();
             Plot_Curve.Refresh();
+        }
+
+        // 阶梯线：每个采样点后面补一个"值不变、时间挪到下一个点"的点，
+        // 连起来表达"这个值保持到下一次采样"，中间不画没采过的值
+        private static double[] ToStepX(List<double> xs)
+        {
+            double[] result = new double[xs.Count * 2 - 1];
+
+            for (int i = 0; i < xs.Count; i++)
+            {
+                result[i * 2] = xs[i];
+                if (i < xs.Count - 1) result[i * 2 + 1] = xs[i + 1];
+            }
+
+            return result;
+        }
+
+        private static double[] ToStepY(List<double> ys)
+        {
+            double[] result = new double[ys.Count * 2 - 1];
+
+            for (int i = 0; i < ys.Count; i++)
+            {
+                result[i * 2] = ys[i];
+                if (i < ys.Count - 1) result[i * 2 + 1] = ys[i];
+            }
+
+            return result;
         }
 
         private void ShowMessage(string message)

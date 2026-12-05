@@ -40,6 +40,9 @@ namespace MyModbusDemo
 
         private DateTime lastAppendTime;
 
+        // 用户拖动或滚轮改过实时曲线的视图：重画时保留他的范围，点"回位"或双击才恢复跟随
+        private bool viewAdjusted;
+
         public MonitorPage()
         {
             // ScottPlot 按字体名解析会回退到 Segoe UI，中文会画成方框，这里直接给 typeface
@@ -51,6 +54,11 @@ namespace MyModbusDemo
             BuildCards();
             FillPointOptions();
             Cmb_Point.SelectedIndexChanged += Cmb_Point_SelectedIndexChanged;
+
+            // ScottPlot 没有坐标轴变化事件，只能从鼠标动作判断用户动过视图
+            Plot_Realtime.MouseMove += (s, e) => { if (e.Button != MouseButtons.None) viewAdjusted = true; };
+            Plot_Realtime.MouseWheel += (s, e) => viewAdjusted = true;
+            Plot_Realtime.MouseDoubleClick += (s, e) => viewAdjusted = false;
 
             Timer_Refresh.Start();
         }
@@ -238,6 +246,15 @@ namespace MyModbusDemo
 
         private void Cmb_Point_SelectedIndexChanged(object? sender, EventArgs e)
         {
+            // 换了点位，之前拖出来的范围对新图没意义
+            viewAdjusted = false;
+            DrawRealtime();
+        }
+
+        // 回位：丢掉用户拖出来的范围，下一次重画回到数据首尾
+        private void Btn_ResetView_Click(object? sender, EventArgs e)
+        {
+            viewAdjusted = false;
             DrawRealtime();
         }
 
@@ -246,6 +263,9 @@ namespace MyModbusDemo
             if (Cmb_Point.SelectedIndex < 0) return;
 
             var option = pointOptions[Cmb_Point.SelectedIndex];
+
+            // 重画前把用户拖过的范围存下来，画完原样恢复；否则每秒都被打回默认位置
+            ScottPlot.AxisLimits? keep = viewAdjusted ? Plot_Realtime.Plot.Axes.GetLimits() : null;
 
             Plot_Realtime.Plot.Clear();
 
@@ -302,7 +322,11 @@ namespace MyModbusDemo
             Plot_Realtime.Plot.Axes.DateTimeTicksBottom();
 
             // 坐标轴只画到有数据的范围，缓冲攒满 5 分钟后窗口自然跟着往前滑
-            if (last > first)
+            if (keep != null)
+            {
+                Plot_Realtime.Plot.Axes.SetLimits(keep.Value);
+            }
+            else if (last > first)
             {
                 Plot_Realtime.Plot.Axes.SetLimitsX(first.ToOADate(), last.ToOADate());
             }

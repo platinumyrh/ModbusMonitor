@@ -35,6 +35,8 @@ namespace MyModbusDemo
             Col_LogContent = new DataGridViewTextBoxColumn();
             Btn_ExportLog = new Button();
             Btn_SearchLog = new Button();
+            Cmb_Device = new ComboBox();
+            Lable_Device = new Label();
             Cmb_LogType = new ComboBox();
             Lable_LogType = new Label();
             Dtp_End = new DateTimePicker();
@@ -91,21 +93,39 @@ namespace MyModbusDemo
             // 
             // Btn_ExportLog
             // 
-            Btn_ExportLog.Location = new Point(790, 18);
+            Btn_ExportLog.Location = new Point(910, 18);
             Btn_ExportLog.Name = "Btn_ExportLog";
             Btn_ExportLog.Size = new Size(90, 32);
-            Btn_ExportLog.TabIndex = 7;
+            Btn_ExportLog.TabIndex = 9;
             Btn_ExportLog.Text = "导出";
             Btn_ExportLog.UseVisualStyleBackColor = true;
             // 
             // Btn_SearchLog
             // 
-            Btn_SearchLog.Location = new Point(680, 18);
+            Btn_SearchLog.Location = new Point(812, 18);
             Btn_SearchLog.Name = "Btn_SearchLog";
             Btn_SearchLog.Size = new Size(90, 32);
-            Btn_SearchLog.TabIndex = 6;
+            Btn_SearchLog.TabIndex = 8;
             Btn_SearchLog.Text = "查询";
             Btn_SearchLog.UseVisualStyleBackColor = true;
+            // 
+            // Cmb_Device
+            // 
+            Cmb_Device.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmb_Device.FormattingEnabled = true;
+            Cmb_Device.Location = new Point(708, 20);
+            Cmb_Device.Name = "Cmb_Device";
+            Cmb_Device.Size = new Size(98, 28);
+            Cmb_Device.TabIndex = 7;
+            // 
+            // Lable_Device
+            // 
+            Lable_Device.AutoSize = true;
+            Lable_Device.Location = new Point(664, 24);
+            Lable_Device.Name = "Lable_Device";
+            Lable_Device.Size = new Size(40, 20);
+            Lable_Device.TabIndex = 6;
+            Lable_Device.Text = "设备:";
             // 
             // Cmb_LogType
             // 
@@ -171,6 +191,8 @@ namespace MyModbusDemo
             Controls.Add(Dgv_Log);
             Controls.Add(Btn_ExportLog);
             Controls.Add(Btn_SearchLog);
+            Controls.Add(Cmb_Device);
+            Controls.Add(Lable_Device);
             Controls.Add(Cmb_LogType);
             Controls.Add(Lable_LogType);
             Controls.Add(Dtp_End);
@@ -193,6 +215,8 @@ namespace MyModbusDemo
         private DataGridViewTextBoxColumn Col_LogContent;
         private Button Btn_ExportLog;
         private Button Btn_SearchLog;
+        private ComboBox Cmb_Device;
+        private Label Lable_Device;
         private ComboBox Cmb_LogType;
         private Label Lable_LogType;
         private DateTimePicker Dtp_End;

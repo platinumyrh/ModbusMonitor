@@ -15,8 +15,8 @@ namespace MyModbusDemo.Data
             db.SaveChanges();
         }
 
-        // type 传 null 表示查全部类型
-        public static async Task<List<LogEntry>> QueryAsync(LogType? type, DateTime start, DateTime end, int maxCount = 1000)
+        // type 传 null 表示查全部类型，deviceName 传 null 表示查全部设备
+        public static async Task<List<LogEntry>> QueryAsync(LogType? type, DateTime start, DateTime end, string? deviceName = null, int maxCount = 1000)
         {
             using AppDbContext db = new AppDbContext();
 
@@ -27,6 +27,11 @@ namespace MyModbusDemo.Data
             if (type != null)
             {
                 query = query.Where(e => e.LogType == type);
+            }
+
+            if (deviceName != null)
+            {
+                query = query.Where(e => e.DeviceName == deviceName);
             }
 
             // ToListAsync 等数据库时既不占 UI 线程也不占线程池线程

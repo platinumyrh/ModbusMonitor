@@ -83,15 +83,25 @@ namespace MyModbusDemo
                 serial.ShowDialog();
             }
 
-            // 连接成功后开始轮询
-            if (ModbusHelper.IsConnected && !DevicePoller.IsRunning)
+            // 连接成功后开始轮询，并记下用户要保持连接：之后掉线由采集线程自动重连
+            if (ModbusHelper.IsConnected)
             {
-                DevicePoller.Start();
+                ModbusHelper.WantConnected = true;
+                ModbusHelper.ReconnectAttempts = 0;
+
+                if (!DevicePoller.IsRunning)
+                {
+                    DevicePoller.Start();
+                }
             }
         }
 
         private void Btn_Disconnect_Click(object sender, EventArgs e)
         {
+            // 主动断开：先把重连意图清掉，采集线程就不会再自己连回去
+            ModbusHelper.WantConnected = false;
+            ModbusHelper.ReconnectAttempts = 0;
+
             // 先停采集再断连接，避免轮询线程拿到已经释放的 master
             DevicePoller.Stop();
             ModbusHelper.Disconnect();
@@ -110,7 +120,18 @@ namespace MyModbusDemo
 
         private void Timer_Status_Tick(object sender, EventArgs e)
         {
-            Lable_ConnStatus.Text = ModbusHelper.IsConnected ? "已连接" : "未连接";
+            if (ModbusHelper.IsConnected)
+            {
+                Lable_ConnStatus.Text = "已连接";
+            }
+            else if (ModbusHelper.WantConnected)
+            {
+                Lable_ConnStatus.Text = "重连中…（已试 " + ModbusHelper.ReconnectAttempts + " 次）";
+            }
+            else
+            {
+                Lable_ConnStatus.Text = "未连接";
+            }
 
             Lable_LastTime.Text = DevicePoller.LastCollectTime == default
                 ? "最近采集：--:--:--"

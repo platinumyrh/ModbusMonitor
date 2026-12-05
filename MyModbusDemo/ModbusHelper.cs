@@ -72,6 +72,43 @@ namespace MyModbusDemo
             Channel.Disconnect();
         }
 
+        // 用户是否希望保持连接：创建主站成功后置 true，点“断开”置 false。
+        // 只有它为 true 时采集线程才会自动重连，所以程序刚打开、用户主动断开都不会触发重连
+        public static bool WantConnected { get; set; }
+
+        // 当前连续重连次数，重连成功后清零；顶栏用它显示“重连中”
+        public static int ReconnectAttempts { get; set; }
+
+        // 最近一次重连失败的原因
+        public static string LastReconnectError { get; private set; } = "";
+
+        // 按上次的连接参数重连一次，成功返回 true
+        public static bool TryReconnect()
+        {
+            // 旧 master 和 socket 已经废了，不先清掉 Connect 会直接抛“已经连接了设备”
+            Disconnect();
+
+            try
+            {
+                if (Mode == ConnectMode.Tcp)
+                {
+                    Channel.Connect(Channel.IpAddress, Channel.Port);
+                }
+                else
+                {
+                    Channel.ConnectSerial();
+                }
+
+                LastReconnectError = "";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastReconnectError = ex.GetType().Name + "：" + ex.Message;
+                return false;
+            }
+        }
+
         // ==================== 读取 ====================
 
         public static bool[] ReadCoils(ushort startAddress, ushort count)

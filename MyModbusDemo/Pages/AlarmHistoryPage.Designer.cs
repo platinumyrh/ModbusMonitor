@@ -37,6 +37,8 @@ namespace MyModbusDemo
             Col_State = new DataGridViewTextBoxColumn();
             Btn_ExportAlarm = new Button();
             Btn_SearchAlarm = new Button();
+            Cmb_Device = new ComboBox();
+            Lable_Device = new Label();
             Cmb_AlarmType = new ComboBox();
             Lable_AlarmType = new Label();
             Dtp_End = new DateTimePicker();
@@ -107,21 +109,39 @@ namespace MyModbusDemo
             //
             // Btn_ExportAlarm
             //
-            Btn_ExportAlarm.Location = new Point(790, 18);
+            Btn_ExportAlarm.Location = new Point(910, 18);
             Btn_ExportAlarm.Name = "Btn_ExportAlarm";
             Btn_ExportAlarm.Size = new Size(90, 32);
-            Btn_ExportAlarm.TabIndex = 7;
+            Btn_ExportAlarm.TabIndex = 9;
             Btn_ExportAlarm.Text = "导出";
             Btn_ExportAlarm.UseVisualStyleBackColor = true;
             //
             // Btn_SearchAlarm
             //
-            Btn_SearchAlarm.Location = new Point(680, 18);
+            Btn_SearchAlarm.Location = new Point(812, 18);
             Btn_SearchAlarm.Name = "Btn_SearchAlarm";
             Btn_SearchAlarm.Size = new Size(90, 32);
-            Btn_SearchAlarm.TabIndex = 6;
+            Btn_SearchAlarm.TabIndex = 8;
             Btn_SearchAlarm.Text = "查询";
             Btn_SearchAlarm.UseVisualStyleBackColor = true;
+            //
+            // Cmb_Device
+            //
+            Cmb_Device.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmb_Device.FormattingEnabled = true;
+            Cmb_Device.Location = new Point(708, 20);
+            Cmb_Device.Name = "Cmb_Device";
+            Cmb_Device.Size = new Size(98, 28);
+            Cmb_Device.TabIndex = 7;
+            //
+            // Lable_Device
+            //
+            Lable_Device.AutoSize = true;
+            Lable_Device.Location = new Point(664, 24);
+            Lable_Device.Name = "Lable_Device";
+            Lable_Device.Size = new Size(40, 20);
+            Lable_Device.TabIndex = 6;
+            Lable_Device.Text = "设备:";
             //
             // Cmb_AlarmType
             //
@@ -187,6 +207,8 @@ namespace MyModbusDemo
             Controls.Add(Dgv_Alarm);
             Controls.Add(Btn_ExportAlarm);
             Controls.Add(Btn_SearchAlarm);
+            Controls.Add(Cmb_Device);
+            Controls.Add(Lable_Device);
             Controls.Add(Cmb_AlarmType);
             Controls.Add(Lable_AlarmType);
             Controls.Add(Dtp_End);
@@ -211,6 +233,8 @@ namespace MyModbusDemo
         private DataGridViewTextBoxColumn Col_State;
         private Button Btn_ExportAlarm;
         private Button Btn_SearchAlarm;
+        private ComboBox Cmb_Device;
+        private Label Lable_Device;
         private ComboBox Cmb_AlarmType;
         private Label Lable_AlarmType;
         private DateTimePicker Dtp_End;

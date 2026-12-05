@@ -1,4 +1,4 @@
-namespace MyModbusDemo
+﻿namespace MyModbusDemo
 {
     partial class MainForm
     {
@@ -69,37 +69,19 @@ namespace MyModbusDemo
             Panel_Nav.Dock = DockStyle.Left;
             Panel_Nav.Location = new Point(0, 0);
             Panel_Nav.Name = "Panel_Nav";
-            Panel_Nav.Size = new Size(180, 760);
+            Panel_Nav.Size = new Size(180, 892);
             Panel_Nav.TabIndex = 0;
             // 
             // Lable_NavVersion
             // 
             Lable_NavVersion.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             Lable_NavVersion.ForeColor = Color.FromArgb(100, 116, 139);
-            Lable_NavVersion.Location = new Point(0, 720);
+            Lable_NavVersion.Location = new Point(0, 852);
             Lable_NavVersion.Name = "Lable_NavVersion";
             Lable_NavVersion.Size = new Size(180, 24);
             Lable_NavVersion.TabIndex = 3;
             Lable_NavVersion.Text = "v1.0 演示版";
             Lable_NavVersion.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // Btn_NavLog
-            // 
-            Btn_NavLog.BackColor = Color.FromArgb(51, 65, 85);
-            Btn_NavLog.FlatAppearance.BorderSize = 0;
-            Btn_NavLog.FlatAppearance.MouseOverBackColor = Color.FromArgb(71, 85, 105);
-            Btn_NavLog.FlatStyle = FlatStyle.Flat;
-            Btn_NavLog.Font = new Font("微软雅黑", 10.5F);
-            Btn_NavLog.ForeColor = Color.WhiteSmoke;
-            Btn_NavLog.Location = new Point(0, 222);
-            Btn_NavLog.Name = "Btn_NavLog";
-            Btn_NavLog.Padding = new Padding(28, 0, 0, 0);
-            Btn_NavLog.Size = new Size(180, 46);
-            Btn_NavLog.TabIndex = 4;
-            Btn_NavLog.Text = "日志查询";
-            Btn_NavLog.TextAlign = ContentAlignment.MiddleLeft;
-            Btn_NavLog.UseVisualStyleBackColor = false;
-            Btn_NavLog.Click += Btn_NavLog_Click;
             // 
             // Btn_NavDevice
             // 
@@ -136,6 +118,24 @@ namespace MyModbusDemo
             Btn_NavAlarm.TextAlign = ContentAlignment.MiddleLeft;
             Btn_NavAlarm.UseVisualStyleBackColor = false;
             Btn_NavAlarm.Click += Btn_NavAlarm_Click;
+            // 
+            // Btn_NavLog
+            // 
+            Btn_NavLog.BackColor = Color.FromArgb(51, 65, 85);
+            Btn_NavLog.FlatAppearance.BorderSize = 0;
+            Btn_NavLog.FlatAppearance.MouseOverBackColor = Color.FromArgb(71, 85, 105);
+            Btn_NavLog.FlatStyle = FlatStyle.Flat;
+            Btn_NavLog.Font = new Font("微软雅黑", 10.5F);
+            Btn_NavLog.ForeColor = Color.WhiteSmoke;
+            Btn_NavLog.Location = new Point(0, 222);
+            Btn_NavLog.Name = "Btn_NavLog";
+            Btn_NavLog.Padding = new Padding(28, 0, 0, 0);
+            Btn_NavLog.Size = new Size(180, 46);
+            Btn_NavLog.TabIndex = 4;
+            Btn_NavLog.Text = "日志查询";
+            Btn_NavLog.TextAlign = ContentAlignment.MiddleLeft;
+            Btn_NavLog.UseVisualStyleBackColor = false;
+            Btn_NavLog.Click += Btn_NavLog_Click;
             // 
             // Btn_NavCurve
             // 
@@ -195,7 +195,7 @@ namespace MyModbusDemo
             Panel_Pages.Dock = DockStyle.Fill;
             Panel_Pages.Location = new Point(180, 0);
             Panel_Pages.Name = "Panel_Pages";
-            Panel_Pages.Size = new Size(1020, 760);
+            Panel_Pages.Size = new Size(1359, 892);
             Panel_Pages.TabIndex = 1;
             // 
             // Uc_Device
@@ -204,7 +204,7 @@ namespace MyModbusDemo
             Uc_Device.Dock = DockStyle.Fill;
             Uc_Device.Location = new Point(0, 56);
             Uc_Device.Name = "Uc_Device";
-            Uc_Device.Size = new Size(1020, 704);
+            Uc_Device.Size = new Size(1359, 836);
             Uc_Device.TabIndex = 5;
             Uc_Device.Visible = false;
             // 
@@ -214,7 +214,7 @@ namespace MyModbusDemo
             Uc_Alarm.Dock = DockStyle.Fill;
             Uc_Alarm.Location = new Point(0, 56);
             Uc_Alarm.Name = "Uc_Alarm";
-            Uc_Alarm.Size = new Size(1020, 704);
+            Uc_Alarm.Size = new Size(1359, 836);
             Uc_Alarm.TabIndex = 4;
             Uc_Alarm.Visible = false;
             // 
@@ -224,7 +224,7 @@ namespace MyModbusDemo
             Uc_Curve.Dock = DockStyle.Fill;
             Uc_Curve.Location = new Point(0, 56);
             Uc_Curve.Name = "Uc_Curve";
-            Uc_Curve.Size = new Size(1020, 704);
+            Uc_Curve.Size = new Size(1359, 836);
             Uc_Curve.TabIndex = 3;
             Uc_Curve.Visible = false;
             // 
@@ -234,7 +234,7 @@ namespace MyModbusDemo
             Uc_Log.Dock = DockStyle.Fill;
             Uc_Log.Location = new Point(0, 56);
             Uc_Log.Name = "Uc_Log";
-            Uc_Log.Size = new Size(1020, 704);
+            Uc_Log.Size = new Size(1359, 836);
             Uc_Log.TabIndex = 2;
             Uc_Log.Visible = false;
             // 
@@ -244,7 +244,7 @@ namespace MyModbusDemo
             Uc_Monitor.Dock = DockStyle.Fill;
             Uc_Monitor.Location = new Point(0, 56);
             Uc_Monitor.Name = "Uc_Monitor";
-            Uc_Monitor.Size = new Size(1020, 704);
+            Uc_Monitor.Size = new Size(1359, 836);
             Uc_Monitor.TabIndex = 1;
             // 
             // Panel_TopBar
@@ -259,7 +259,7 @@ namespace MyModbusDemo
             Panel_TopBar.Dock = DockStyle.Top;
             Panel_TopBar.Location = new Point(0, 0);
             Panel_TopBar.Name = "Panel_TopBar";
-            Panel_TopBar.Size = new Size(1020, 56);
+            Panel_TopBar.Size = new Size(1359, 56);
             Panel_TopBar.TabIndex = 0;
             // 
             // Lable_LastTime
@@ -267,9 +267,9 @@ namespace MyModbusDemo
             Lable_LastTime.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             Lable_LastTime.AutoSize = true;
             Lable_LastTime.ForeColor = Color.FromArgb(100, 116, 139);
-            Lable_LastTime.Location = new Point(860, 18);
+            Lable_LastTime.Location = new Point(1199, 18);
             Lable_LastTime.Name = "Lable_LastTime";
-            Lable_LastTime.Size = new Size(160, 20);
+            Lable_LastTime.Size = new Size(128, 20);
             Lable_LastTime.TabIndex = 5;
             Lable_LastTime.Text = "最近采集：--:--:--";
             // 
@@ -278,7 +278,7 @@ namespace MyModbusDemo
             Lable_ConnStatus.AutoSize = true;
             Lable_ConnStatus.Location = new Point(462, 18);
             Lable_ConnStatus.Name = "Lable_ConnStatus";
-            Lable_ConnStatus.Size = new Size(53, 20);
+            Lable_ConnStatus.Size = new Size(54, 20);
             Lable_ConnStatus.TabIndex = 4;
             Lable_ConnStatus.Text = "未连接";
             // 
@@ -311,14 +311,13 @@ namespace MyModbusDemo
             Cmb_ChooseMethod.Name = "Cmb_ChooseMethod";
             Cmb_ChooseMethod.Size = new Size(130, 28);
             Cmb_ChooseMethod.TabIndex = 1;
-            Cmb_ChooseMethod.SelectedIndex = 0;
             // 
             // Lable_ConnCaption
             // 
             Lable_ConnCaption.AutoSize = true;
             Lable_ConnCaption.Location = new Point(16, 18);
             Lable_ConnCaption.Name = "Lable_ConnCaption";
-            Lable_ConnCaption.Size = new Size(70, 20);
+            Lable_ConnCaption.Size = new Size(73, 20);
             Lable_ConnCaption.TabIndex = 0;
             Lable_ConnCaption.Text = "通信方式:";
             // 
@@ -331,7 +330,7 @@ namespace MyModbusDemo
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1200, 760);
+            ClientSize = new Size(1539, 892);
             Controls.Add(Panel_Pages);
             Controls.Add(Panel_Nav);
             MinimumSize = new Size(1040, 640);

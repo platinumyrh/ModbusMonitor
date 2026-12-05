@@ -46,7 +46,21 @@ namespace MyModbusDemo
             IpAddress = ip;
             Port = port;
 
-            client = new TcpClient(ip, port);
+            client = new TcpClient();
+
+            try
+            {
+                // 对端不在线时同步连接要等二十秒左右，自动重连时会把采集循环卡住，这里最多等 3 秒。
+                // 必须 GetResult 真正等它：不等待的话这行直接跳过，连不上也拿不到原因，异常会延后到下面取流时
+                client.ConnectAsync(ip, port).WaitAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
+            }
+            catch
+            {
+                client.Dispose();
+                client = null;
+                throw;
+            }
+
             master = ModbusIpMaster.CreateIp(client);
 
             // 对端不回时不能无限等：单次读 500ms 超时，库内最多重发一次

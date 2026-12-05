@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using MyModbusDemo.Data;
 using MyModbusDemo.Entities;
+using MyModbusDemo.Models;
 
 namespace MyModbusDemo
 {
@@ -25,6 +26,28 @@ namespace MyModbusDemo
 
             Btn_SearchAlarm.Click += Btn_SearchAlarm_Click;
             Btn_ExportAlarm.Click += Btn_ExportAlarm_Click;
+
+            FillDevices();
+
+            // 设备清单可能在别的页面被增删过，每次打开这个页面重新列一遍
+            VisibleChanged += (s, e) => { if (Visible) FillDevices(); };
+        }
+
+        // 设备下拉：全部设备 + 现有设备；之前选中的还在就接着选它
+        private void FillDevices()
+        {
+            string selected = Cmb_Device.SelectedItem?.ToString() ?? "";
+
+            Cmb_Device.Items.Clear();
+            Cmb_Device.Items.Add("全部设备");
+
+            foreach (Device device in DeviceStore.Snapshot())
+            {
+                Cmb_Device.Items.Add(device.Name);
+            }
+
+            int index = Cmb_Device.Items.IndexOf(selected);
+            Cmb_Device.SelectedIndex = index < 0 ? 0 : index;
         }
 
         // 页面可见时每秒看一眼，分钟变了才刷新显示，避免和用户正在选的时间打架
@@ -56,6 +79,9 @@ namespace MyModbusDemo
             // 下拉顺序是 全部、超上限、低于下限，枚举 0/1 正好是后两项
             AlarmType? type = Cmb_AlarmType.SelectedIndex <= 0 ? null : (AlarmType)(Cmb_AlarmType.SelectedIndex - 1);
 
+            // 第一项是"全部设备"，选它就不按设备过滤
+            string? deviceName = Cmb_Device.SelectedIndex <= 0 ? null : Cmb_Device.SelectedItem?.ToString();
+
             // 没手动选过结束时间就查到现在为止
             DateTime end = endPinned ? Dtp_End.Value : DateTime.Now;
 
@@ -65,7 +91,7 @@ namespace MyModbusDemo
             try
             {
                 // await 之后的代码仍回到 UI 线程，表格照常能填
-                List<AlarmRecord> records = await AlarmService.QueryAsync(type, Dtp_Start.Value, end);
+                List<AlarmRecord> records = await AlarmService.QueryAsync(type, Dtp_Start.Value, end, deviceName);
 
                 Dgv_Alarm.Rows.Clear();
                 foreach (AlarmRecord record in records)

@@ -39,8 +39,8 @@ namespace MyModbusDemo.Data
                     .SetProperty(r => r.IsActive, false));
         }
 
-        // 按开始时间查，type 传 null 表示查全部类型
-        public static async Task<List<AlarmRecord>> QueryAsync(AlarmType? type, DateTime start, DateTime end, int maxCount = 1000)
+        // 按开始时间查，type 传 null 表示查全部类型，deviceName 传 null 表示查全部设备
+        public static async Task<List<AlarmRecord>> QueryAsync(AlarmType? type, DateTime start, DateTime end, string? deviceName = null, int maxCount = 1000)
         {
             using AppDbContext db = new AppDbContext();
 
@@ -51,6 +51,11 @@ namespace MyModbusDemo.Data
             if (type != null)
             {
                 query = query.Where(r => r.Type == type);
+            }
+
+            if (deviceName != null)
+            {
+                query = query.Where(r => r.DeviceName == deviceName);
             }
 
             return await query.OrderByDescending(r => r.StartTime).Take(maxCount).ToListAsync();
