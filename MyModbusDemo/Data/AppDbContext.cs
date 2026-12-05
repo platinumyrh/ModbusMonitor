@@ -18,6 +18,8 @@ namespace MyModbusDemo.Data
 
         public DbSet<AlarmRecord> AlarmRecords { get; set; } = null!;
 
+        public DbSet<User> Users { get; set; } = null!;
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(DbConfig.ConnectionString);

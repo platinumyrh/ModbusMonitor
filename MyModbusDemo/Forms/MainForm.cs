@@ -35,7 +35,7 @@ namespace MyModbusDemo
             }
         }
 
-        // 五个页面叠在同一个位置，同一时间只显示一个
+        // 六个页面叠在同一个位置，同一时间只显示一个
         private void ShowPage(UserControl page)
         {
             Uc_Monitor.Visible = page == Uc_Monitor;
@@ -43,6 +43,7 @@ namespace MyModbusDemo
             Uc_Alarm.Visible = page == Uc_Alarm;
             Uc_Log.Visible = page == Uc_Log;
             Uc_Device.Visible = page == Uc_Device;
+            Uc_User.Visible = page == Uc_User;
         }
 
         private void Btn_NavMonitor_Click(object sender, EventArgs e)
@@ -67,7 +68,25 @@ namespace MyModbusDemo
 
         private void Btn_NavDevice_Click(object sender, EventArgs e)
         {
+            // 设备管理只给管理员：非管理员点导航栏只弹提示，页面不切过去
+            if (!UserSession.IsAdmin)
+            {
+                MessageBox.Show("没有权限访问设备管理页面");
+                return;
+            }
+
             ShowPage(Uc_Device);
+        }
+
+        private void Btn_NavUser_Click(object sender, EventArgs e)
+        {
+            if (!UserSession.IsAdmin)
+            {
+                MessageBox.Show("没有权限访问用户管理页面");
+                return;
+            }
+
+            ShowPage(Uc_User);
         }
 
         private void Btn_CreateMaster_Click(object sender, EventArgs e)

@@ -31,6 +31,7 @@
             components = new System.ComponentModel.Container();
             Panel_Nav = new Panel();
             Lable_NavVersion = new Label();
+            Btn_NavUser = new Button();
             Btn_NavDevice = new Button();
             Btn_NavAlarm = new Button();
             Btn_NavLog = new Button();
@@ -38,6 +39,7 @@
             Btn_NavMonitor = new Button();
             Lable_NavTitle = new Label();
             Panel_Pages = new Panel();
+            Uc_User = new UserManagePage();
             Uc_Device = new DeviceManagePage();
             Uc_Alarm = new AlarmHistoryPage();
             Uc_Curve = new CurvePage();
@@ -60,6 +62,7 @@
             // 
             Panel_Nav.BackColor = Color.FromArgb(30, 41, 59);
             Panel_Nav.Controls.Add(Lable_NavVersion);
+            Panel_Nav.Controls.Add(Btn_NavUser);
             Panel_Nav.Controls.Add(Btn_NavDevice);
             Panel_Nav.Controls.Add(Btn_NavAlarm);
             Panel_Nav.Controls.Add(Btn_NavLog);
@@ -100,6 +103,24 @@
             Btn_NavDevice.TextAlign = ContentAlignment.MiddleLeft;
             Btn_NavDevice.UseVisualStyleBackColor = false;
             Btn_NavDevice.Click += Btn_NavDevice_Click;
+            // 
+            // Btn_NavUser
+            // 
+            Btn_NavUser.BackColor = Color.FromArgb(51, 65, 85);
+            Btn_NavUser.FlatAppearance.BorderSize = 0;
+            Btn_NavUser.FlatAppearance.MouseOverBackColor = Color.FromArgb(71, 85, 105);
+            Btn_NavUser.FlatStyle = FlatStyle.Flat;
+            Btn_NavUser.Font = new Font("微软雅黑", 10.5F);
+            Btn_NavUser.ForeColor = Color.WhiteSmoke;
+            Btn_NavUser.Location = new Point(0, 314);
+            Btn_NavUser.Name = "Btn_NavUser";
+            Btn_NavUser.Padding = new Padding(28, 0, 0, 0);
+            Btn_NavUser.Size = new Size(180, 46);
+            Btn_NavUser.TabIndex = 6;
+            Btn_NavUser.Text = "用户管理";
+            Btn_NavUser.TextAlign = ContentAlignment.MiddleLeft;
+            Btn_NavUser.UseVisualStyleBackColor = false;
+            Btn_NavUser.Click += Btn_NavUser_Click;
             // 
             // Btn_NavAlarm
             // 
@@ -186,6 +207,7 @@
             // 
             // Panel_Pages
             // 
+            Panel_Pages.Controls.Add(Uc_User);
             Panel_Pages.Controls.Add(Uc_Device);
             Panel_Pages.Controls.Add(Uc_Alarm);
             Panel_Pages.Controls.Add(Uc_Curve);
@@ -197,6 +219,16 @@
             Panel_Pages.Name = "Panel_Pages";
             Panel_Pages.Size = new Size(1359, 892);
             Panel_Pages.TabIndex = 1;
+            // 
+            // Uc_User
+            // 
+            Uc_User.BackColor = Color.FromArgb(243, 244, 246);
+            Uc_User.Dock = DockStyle.Fill;
+            Uc_User.Location = new Point(0, 56);
+            Uc_User.Name = "Uc_User";
+            Uc_User.Size = new Size(1359, 836);
+            Uc_User.TabIndex = 6;
+            Uc_User.Visible = false;
             // 
             // Uc_Device
             // 
@@ -349,6 +381,7 @@
 
         private Panel Panel_Nav;
         private Label Lable_NavVersion;
+        private Button Btn_NavUser;
         private Button Btn_NavDevice;
         private Button Btn_NavAlarm;
         private Button Btn_NavLog;
@@ -356,6 +389,7 @@
         private Button Btn_NavMonitor;
         private Label Lable_NavTitle;
         private Panel Panel_Pages;
+        private UserManagePage Uc_User;
         private DeviceManagePage Uc_Device;
         private AlarmHistoryPage Uc_Alarm;
         private CurvePage Uc_Curve;
