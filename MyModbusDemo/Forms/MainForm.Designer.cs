@@ -202,7 +202,7 @@
             Lable_NavTitle.Name = "Lable_NavTitle";
             Lable_NavTitle.Size = new Size(180, 72);
             Lable_NavTitle.TabIndex = 0;
-            Lable_NavTitle.Text = "泵站监控";
+            Lable_NavTitle.Text = "数据采集监控";
             Lable_NavTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // Panel_Pages
@@ -368,7 +368,7 @@
             MinimumSize = new Size(1040, 640);
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "泵站监控系统";
+            Text = "Modbus 数据采集系统";
             FormClosing += MainForm_FormClosing;
             Panel_Nav.ResumeLayout(false);
             Panel_Pages.ResumeLayout(false);

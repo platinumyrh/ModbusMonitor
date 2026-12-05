@@ -5,7 +5,7 @@ using MyModbusDemo.Models;
 
 namespace MyModbusDemo
 {
-    // 泵站设备表：界面和采集线程共用同一份定义，启动时从数据库读
+    // 设备表：界面和采集线程共用同一份定义，启动时从数据库读
     public static class DeviceStore
     {
         // 按设备 Id 存：采集线程每轮取快照遍历，设备管理页增删设备不用停采集
