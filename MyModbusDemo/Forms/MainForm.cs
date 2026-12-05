@@ -1,4 +1,5 @@
-﻿using MyModbusDemo.Entities;
+﻿using MyModbusDemo.Data;
+using MyModbusDemo.Entities;
 using MyModbusDemo.Models;
 
 namespace MyModbusDemo
@@ -12,7 +13,26 @@ namespace MyModbusDemo
         {
             InitializeComponent();
 
+            CloseOrphanAlarms();
+
             Timer_Status.Start();
+        }
+
+        // 上次运行没等到解除的报警，进程重启后内存里已经没有它们了，启动时统一补上结束时间
+        private static void CloseOrphanAlarms()
+        {
+            try
+            {
+                int orphans = AlarmService.CloseOrphans();
+                if (orphans > 0)
+                {
+                    LogManager.Write(LogType.Alarm, "", "上次运行遗留 " + orphans + " 条活动报警，已按结束处理");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.Write(LogType.Alarm, "", "清理遗留报警失败：" + (ex.InnerException?.Message ?? ex.Message));
+            }
         }
 
         // 五个页面叠在同一个位置，同一时间只显示一个

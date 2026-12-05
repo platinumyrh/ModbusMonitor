@@ -8,6 +8,13 @@ namespace MyModbusDemo
     {
         private int lastAlarmVersion = -1;
 
+        // 数值标签的三种颜色：超上限红、低于下限橙，和实时曲线里上下限虚线同色系
+        private static readonly Color HighColor = Color.FromArgb(220, 38, 38);
+        private static readonly Color LowColor = Color.FromArgb(234, 88, 12);
+
+        // 离线时和状态标签底色用同一个灰
+        private static readonly Color OfflineColor = Color.FromArgb(148, 163, 184);
+
         // 实时曲线：每个点位留最近 5 分钟的采样，页面自己从内存最新值里取，不查库
         private const int RealtimeSeconds = 300;
 
@@ -56,8 +63,8 @@ namespace MyModbusDemo
             ShowPump(pump2, Lable_Pump2Status, Lable_P2_PressureValue, Lable_P2_FlowValue, Lable_P2_TempValue, Lable_P2_SpeedValue);
 
             SetStatus(Lable_TankStatus, tank.IsOnline);
-            Lable_Tank_LevelValue.Text = FormatValue(tank, tank.Points[0]);
-            Lable_Tank_TempValue.Text = FormatValue(tank, tank.Points[1]);
+            ShowValue(Lable_Tank_LevelValue, tank, tank.Points[0]);
+            ShowValue(Lable_Tank_TempValue, tank, tank.Points[1]);
 
             RefreshAlarms();
         }
@@ -245,25 +252,36 @@ namespace MyModbusDemo
         {
             SetStatus(status, device.IsOnline);
 
-            pressure.Text = FormatValue(device, device.Points[0]);
-            flow.Text = FormatValue(device, device.Points[1]);
-            temp.Text = FormatValue(device, device.Points[2]);
-            speed.Text = FormatValue(device, device.Points[3]);
+            ShowValue(pressure, device, device.Points[0]);
+            ShowValue(flow, device, device.Points[1]);
+            ShowValue(temp, device, device.Points[2]);
+            ShowValue(speed, device, device.Points[3]);
         }
 
-        private static string FormatValue(Device device, DevicePoint point)
+        // 离线、或者这一轮没读到：数值显示 -- 并置灰，不把掉线前的旧值留在界面上
+        private static void ShowValue(Label label, Device device, DevicePoint point)
         {
-            if (!device.LatestValues.TryGetValue(point, out float value))
+            if (!device.IsOnline || !device.LatestValues.TryGetValue(point, out float value))
             {
-                return "-- " + point.Unit;
+                label.Text = "-- " + point.Unit;
+                label.ForeColor = OfflineColor;
+                return;
             }
 
-            if (point.Type == PointType.Float)
-            {
-                return value.ToString("0.00") + " " + point.Unit;
-            }
+            label.Text = point.Type == PointType.Float
+                ? value.ToString("0.00") + " " + point.Unit
+                : ((ushort)value).ToString() + " " + point.Unit;
 
-            return ((ushort)value).ToString() + " " + point.Unit;
+            label.ForeColor = ValueColor(point, value);
+        }
+
+        // 判定规则和 AlarmManager.GetAlarmType 一致：严格大于上限、严格小于下限
+        private static Color ValueColor(DevicePoint point, float value)
+        {
+            if (point.HighLimit != null && value > point.HighLimit) return HighColor;
+            if (point.LowLimit != null && value < point.LowLimit) return LowColor;
+
+            return SystemColors.ControlText;
         }
 
         private static void SetStatus(Label label, bool online)
