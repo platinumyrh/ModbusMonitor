@@ -30,7 +30,7 @@ namespace MyModbusDemo
         }
 
         // 每轮采集结束后调用：没满 10 秒直接返回，所以调用方不用自己算时间
-        public static void Sample(List<Device> devices)
+        public static void Sample(IReadOnlyList<Device> devices)
         {
             DateTime now = DateTime.Now;
             if (now - lastSampleTime < TimeSpan.FromSeconds(SampleIntervalSeconds)) return;
@@ -41,7 +41,7 @@ namespace MyModbusDemo
                 // 离线的设备不存：LatestValues 里还是掉线前的旧值，存进去会让曲线看起来一直在采集
                 if (!device.IsOnline) continue;
 
-                foreach (DevicePoint point in device.Points)
+                foreach (DevicePoint point in device.PointSnapshot())
                 {
                     // 这一轮没读到的点位不存，图上那一段会缺数据
                     if (!device.LatestValues.TryGetValue(point, out float value)) continue;

@@ -22,6 +22,12 @@ namespace MyModbusDemo
         private bool querying;
         private bool reloadPending;
 
+        // 设备清单的版本号，变了就重建勾选列表
+        private int lastStoreVersion = DeviceStore.Version;
+
+        // 重建列表期间逐个恢复勾选会触发 ItemCheck，这个标志用来屏蔽那期间的校验和重查
+        private bool rebuilding;
+
         public CurvePage()
         {
             // ScottPlot 按字体名解析会回退到 Segoe UI，中文会画成方框，这里直接给 typeface
@@ -42,27 +48,70 @@ namespace MyModbusDemo
             refreshTimer.Start();
         }
 
+        // 重建勾选列表：设备清单变了、或者开关切换时跑；之前勾选的点位按 Id 放回原位
         private void FillPoints()
         {
-            foreach (Device device in DeviceStore.Devices)
+            HashSet<int> checkedIds = new HashSet<int>();
+            for (int i = 0; i < points.Count; i++)
             {
-                foreach (DevicePoint point in device.Points)
+                if (Clb_Points.GetItemChecked(i)) checkedIds.Add(points[i].Id);
+            }
+
+            rebuilding = true;
+
+            points.Clear();
+            titles.Clear();
+            Clb_Points.Items.Clear();
+
+            foreach (Device device in DeviceStore.Snapshot())
+            {
+                foreach (DevicePoint point in device.PointSnapshot())
                 {
-                    points.Add(point);
-                    titles.Add(device.Name + " · " + point.Name + (point.Unit == "" ? "" : "（" + point.Unit + "）"));
-                    Clb_Points.Items.Add(titles[titles.Count - 1]);
+                    AddPoint(device.Name, point);
                 }
             }
 
-            // 默认勾第一个，页面打开就有图
-            if (Clb_Points.Items.Count > 0)
+            if (Chk_ShowDeleted.Checked)
+            {
+                foreach ((string deviceName, DevicePoint point) in DeviceConfigService.LoadDeletedPoints())
+                {
+                    AddPoint(deviceName, point);
+                }
+            }
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                if (checkedIds.Contains(points[i].Id)) Clb_Points.SetItemChecked(i, true);
+            }
+
+            // 第一次打开没勾过任何点位时默认勾第一个，页面一打开就有图
+            if (checkedIds.Count == 0 && Clb_Points.Items.Count > 0)
             {
                 Clb_Points.SetItemChecked(0, true);
             }
+
+            rebuilding = false;
+        }
+
+        private void AddPoint(string deviceName, DevicePoint point)
+        {
+            points.Add(point);
+            titles.Add(deviceName + " · " + point.Name
+                + (point.Unit == "" ? "" : "（" + point.Unit + "）")
+                + (point.IsDeleted ? "（已删除）" : ""));
+            Clb_Points.Items.Add(titles[titles.Count - 1]);
+        }
+
+        private void Chk_ShowDeleted_CheckedChanged(object? sender, EventArgs e)
+        {
+            FillPoints();
+            BeginReload();
         }
 
         private void Clb_Points_ItemCheck(object? sender, ItemCheckEventArgs e)
         {
+            if (rebuilding) return;
+
             if (e.NewValue == CheckState.Checked)
             {
                 string unit = points[e.Index].Unit;
@@ -131,6 +180,13 @@ namespace MyModbusDemo
         // 查最近 1 小时的采样并重画
         private async Task ReloadCoreAsync()
         {
+            // 设备管理页增删了设备或点位，列表和标题得跟着重建
+            if (lastStoreVersion != DeviceStore.Version)
+            {
+                lastStoreVersion = DeviceStore.Version;
+                FillPoints();
+            }
+
             List<DevicePoint> selected = new List<DevicePoint>();
             List<string> selectedTitles = new List<string>();
             List<int> ids = new List<int>();

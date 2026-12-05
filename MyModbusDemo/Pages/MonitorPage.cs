@@ -7,6 +7,7 @@ namespace MyModbusDemo
     public partial class MonitorPage : UserControl
     {
         private int lastAlarmVersion = -1;
+        private int lastStoreVersion = DeviceStore.Version;
 
         // 数值标签的三种颜色：超上限红、低于下限橙，和实时曲线里上下限虚线同色系
         private static readonly Color HighColor = Color.FromArgb(220, 38, 38);
@@ -14,6 +15,20 @@ namespace MyModbusDemo
 
         // 离线时和状态标签底色用同一个灰
         private static readonly Color OfflineColor = Color.FromArgb(148, 163, 184);
+
+        // 停用比离线深一档：用户自己停的和设备读不到的要在界面上分得开
+        private static readonly Color DisabledColor = Color.FromArgb(100, 116, 139);
+
+        // 新增的设备首轮采集还没读到它，先显示"连接中"
+        private static readonly Color ConnectingColor = Color.FromArgb(37, 99, 235);
+
+        // 卡片区：每台设备一张，按点位数量排行；宽度固定，一排放不下时自动换行
+        private const int CardWidth = 300;
+        private const int RowHeight = 30;
+
+        // 生成的卡片：设备、状态标签、每个点位对应的数值标签；刷新时只改这些标签
+        private readonly List<(Device Device, Label Status, List<(DevicePoint Point, Label Value)> Values)> cards =
+            new List<(Device Device, Label Status, List<(DevicePoint Point, Label Value)> Values)>();
 
         // 实时曲线：每个点位留最近 5 分钟的采样，页面自己从内存最新值里取，不查库
         private const int RealtimeSeconds = 300;
@@ -33,6 +48,7 @@ namespace MyModbusDemo
 
             InitializeComponent();
 
+            BuildCards();
             FillPointOptions();
             Cmb_Point.SelectedIndexChanged += Cmb_Point_SelectedIndexChanged;
 
@@ -41,6 +57,15 @@ namespace MyModbusDemo
 
         private void Timer_Refresh_Tick(object sender, EventArgs e)
         {
+            // 设备管理页增删了设备或点位就重建卡片和下拉
+            if (lastStoreVersion != DeviceStore.Version)
+            {
+                lastStoreVersion = DeviceStore.Version;
+
+                BuildCards();
+                FillPointOptions();
+            }
+
             RefreshValues();
 
             // 只有真的追加了采样才重画，不然 500ms 一次白画
@@ -53,20 +78,81 @@ namespace MyModbusDemo
         // 界面定时从内存最新值里取数据，和采集线程解耦；断开连接时主窗体也会手动调一次
         public void RefreshValues()
         {
-            if (DeviceStore.Devices.Count < 3) return;
+            foreach ((Device device, Label status, List<(DevicePoint Point, Label Value)> values) in cards)
+            {
+                SetStatus(status, device);
 
-            Device pump1 = DeviceStore.Devices[0];
-            Device pump2 = DeviceStore.Devices[1];
-            Device tank = DeviceStore.Devices[2];
-
-            ShowPump(pump1, Lable_Pump1Status, Lable_P1_PressureValue, Lable_P1_FlowValue, Lable_P1_TempValue, Lable_P1_SpeedValue);
-            ShowPump(pump2, Lable_Pump2Status, Lable_P2_PressureValue, Lable_P2_FlowValue, Lable_P2_TempValue, Lable_P2_SpeedValue);
-
-            SetStatus(Lable_TankStatus, tank.IsOnline);
-            ShowValue(Lable_Tank_LevelValue, tank, tank.Points[0]);
-            ShowValue(Lable_Tank_TempValue, tank, tank.Points[1]);
+                foreach ((DevicePoint point, Label label) in values)
+                {
+                    ShowValue(label, device, point);
+                }
+            }
 
             RefreshAlarms();
+        }
+
+        // ==================== 设备卡片 ====================
+
+        // 按设备清单生成卡片；设备清单变了就整片重建
+        private void BuildCards()
+        {
+            Panel_Devices.Controls.Clear();
+            cards.Clear();
+
+            foreach (Device device in DeviceStore.Snapshot())
+            {
+                DevicePoint[] points = device.PointSnapshot();
+
+                GroupBox group = new GroupBox
+                {
+                    Text = device.Name,
+                    BackColor = Color.White,
+                    Margin = new Padding(0, 0, 20, 20),
+                    Size = new Size(CardWidth, 42 + points.Length * RowHeight + 12),
+                    TabStop = false
+                };
+
+                Label status = new Label
+                {
+                    BackColor = OfflineColor,
+                    ForeColor = Color.White,
+                    Location = new Point(CardWidth - 104, 18),
+                    Size = new Size(92, 24),
+                    Text = "离线",
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
+                group.Controls.Add(status);
+
+                List<(DevicePoint Point, Label Value)> values = new List<(DevicePoint Point, Label Value)>();
+
+                for (int i = 0; i < points.Length; i++)
+                {
+                    DevicePoint point = points[i];
+
+                    group.Controls.Add(new Label
+                    {
+                        ForeColor = Color.FromArgb(100, 116, 139),
+                        Location = new Point(12, 50 + i * RowHeight),
+                        Size = new Size(90, 22),
+                        Text = point.Name
+                    });
+
+                    Label value = new Label
+                    {
+                        Font = new Font("微软雅黑", 13F, FontStyle.Bold),
+                        Location = new Point(108, 48 + i * RowHeight),
+                        Size = new Size(180, 28),
+                        Text = "-- " + point.Unit,
+                        TextAlign = ContentAlignment.MiddleRight
+                    };
+                    group.Controls.Add(value);
+
+                    values.Add((point, value));
+                }
+
+                Panel_Devices.Controls.Add(group);
+                cards.Add((device, status, values));
+            }
         }
 
         // ==================== 实时曲线 ====================
@@ -74,9 +160,14 @@ namespace MyModbusDemo
         // 下拉里列出去重后的点位名，选中一项就把所有设备里同名同单位的那个点位都画出来
         private void FillPointOptions()
         {
-            foreach (Device device in DeviceStore.Devices)
+            string selected = Cmb_Point.SelectedIndex >= 0 ? pointOptions[Cmb_Point.SelectedIndex].Text : "";
+
+            pointOptions.Clear();
+            Cmb_Point.Items.Clear();
+
+            foreach (Device device in DeviceStore.Snapshot())
             {
-                foreach (DevicePoint point in device.Points)
+                foreach (DevicePoint point in device.PointSnapshot())
                 {
                     string text = point.Name + (point.Unit == "" ? "" : "（" + point.Unit + "）");
 
@@ -104,7 +195,9 @@ namespace MyModbusDemo
 
             if (Cmb_Point.Items.Count > 0)
             {
-                Cmb_Point.SelectedIndex = 0;
+                // 重建前选中的那一项还在就接着选它，不在了就退回第一项
+                int index = Cmb_Point.Items.IndexOf(selected);
+                Cmb_Point.SelectedIndex = index < 0 ? 0 : index;
             }
         }
 
@@ -117,9 +210,9 @@ namespace MyModbusDemo
 
             DateTime cutoff = now.AddSeconds(-RealtimeSeconds);
 
-            foreach (Device device in DeviceStore.Devices)
+            foreach (Device device in DeviceStore.Snapshot())
             {
-                foreach (DevicePoint point in device.Points)
+                foreach (DevicePoint point in device.PointSnapshot())
                 {
                     if (!realtime.TryGetValue(point, out var samples))
                     {
@@ -248,19 +341,16 @@ namespace MyModbusDemo
             }
         }
 
-        private static void ShowPump(Device device, Label status, Label pressure, Label flow, Label temp, Label speed)
-        {
-            SetStatus(status, device.IsOnline);
-
-            ShowValue(pressure, device, device.Points[0]);
-            ShowValue(flow, device, device.Points[1]);
-            ShowValue(temp, device, device.Points[2]);
-            ShowValue(speed, device, device.Points[3]);
-        }
-
         // 离线、或者这一轮没读到：数值显示 -- 并置灰，不把掉线前的旧值留在界面上
         private static void ShowValue(Label label, Device device, DevicePoint point)
         {
+            if (!point.Enabled)
+            {
+                label.Text = "已停用";
+                label.ForeColor = DisabledColor;
+                return;
+            }
+
             if (!device.IsOnline || !device.LatestValues.TryGetValue(point, out float value))
             {
                 label.Text = "-- " + point.Unit;
@@ -284,10 +374,24 @@ namespace MyModbusDemo
             return SystemColors.ControlText;
         }
 
-        private static void SetStatus(Label label, bool online)
+        private static void SetStatus(Label label, Device device)
         {
-            label.Text = online ? "在线" : "离线";
-            label.BackColor = online ? Color.SeaGreen : Color.FromArgb(148, 163, 184);
+            if (!device.Enabled)
+            {
+                label.Text = "已停用";
+                label.BackColor = DisabledColor;
+                return;
+            }
+
+            if (device.IsNew)
+            {
+                label.Text = "连接中";
+                label.BackColor = ConnectingColor;
+                return;
+            }
+
+            label.Text = device.IsOnline ? "在线" : "离线";
+            label.BackColor = device.IsOnline ? Color.SeaGreen : OfflineColor;
         }
     }
 }

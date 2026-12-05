@@ -24,6 +24,12 @@ namespace MyModbusDemo.Entities
 
         public float? LowLimit { get; set; }
 
+        // 停用后采集时不再读这个点位
+        public bool Enabled { get; set; } = true;
+
+        // 删除后不再加载：历史采样和报警记录留着不动
+        public bool IsDeleted { get; set; }
+
         public DeviceConfig Device { get; set; } = null!;
     }
 }

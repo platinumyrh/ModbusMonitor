@@ -24,5 +24,11 @@
         // 报警阈值，null 表示这个方向不判
         public float? HighLimit { get; set; }
         public float? LowLimit { get; set; }
+
+        // 设备管理里停用后为 false：采集时不读这个点位，界面上显示"已停用"
+        public bool Enabled { get; set; } = true;
+
+        // 设备管理里删除后为 true：采集和监控不再用它，只在历史曲线里按开关显示
+        public bool IsDeleted { get; set; }
     }
 }

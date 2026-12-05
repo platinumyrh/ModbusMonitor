@@ -71,10 +71,41 @@ namespace MyModbusDemo
             }
         }
 
+        // 停用某台设备时调用：只结束这台设备的活动报警
+        public static void ClearActive(Device device)
+        {
+            lock (syncRoot)
+            {
+                foreach (DevicePoint point in device.PointSnapshot())
+                {
+                    if (!activeMap.TryGetValue(point, out AlarmRecord? record)) continue;
+
+                    activeMap.Remove(point);
+                    version++;
+
+                    CloseRecord(record, point.Name + " 报警因设备停用结束");
+                }
+            }
+        }
+
+        // 停用某个点位时调用：结束它的活动报警
+        public static void ClearActive(DevicePoint point)
+        {
+            lock (syncRoot)
+            {
+                if (!activeMap.TryGetValue(point, out AlarmRecord? record)) return;
+
+                activeMap.Remove(point);
+                version++;
+
+                CloseRecord(record, point.Name + " 报警因点位停用结束");
+            }
+        }
+
         // 一台设备采集完成后调用，逐点比较当前值和阈值
         public static void Check(Device device)
         {
-            foreach (DevicePoint point in device.Points)
+            foreach (DevicePoint point in device.PointSnapshot())
             {
                 // 这一轮没读到就不参与判定：正在报警的点位掉线时不会自动解除，
                 // 要等重新读到正常值，或者断开连接时 ClearActive 才会结束它

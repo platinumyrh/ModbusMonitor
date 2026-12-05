@@ -30,6 +30,7 @@ namespace MyModbusDemo
         {
             Panel_Left = new Panel();
             Clb_Points = new CheckedListBox();
+            Chk_ShowDeleted = new CheckBox();
             Lable_Points = new Label();
             Panel_Curve = new Panel();
             Plot_Curve = new ScottPlot.WinForms.FormsPlot();
@@ -41,6 +42,7 @@ namespace MyModbusDemo
             // 
             Panel_Left.BackColor = Color.White;
             Panel_Left.Controls.Add(Clb_Points);
+            Panel_Left.Controls.Add(Chk_ShowDeleted);
             Panel_Left.Controls.Add(Lable_Points);
             Panel_Left.Dock = DockStyle.Left;
             Panel_Left.Location = new Point(0, 0);
@@ -57,8 +59,19 @@ namespace MyModbusDemo
             Clb_Points.IntegralHeight = false;
             Clb_Points.Location = new Point(12, 40);
             Clb_Points.Name = "Clb_Points";
-            Clb_Points.Size = new Size(236, 652);
+            Clb_Points.Size = new Size(236, 628);
             Clb_Points.TabIndex = 1;
+            // 
+            // Chk_ShowDeleted
+            // 
+            Chk_ShowDeleted.Dock = DockStyle.Bottom;
+            Chk_ShowDeleted.Location = new Point(12, 668);
+            Chk_ShowDeleted.Name = "Chk_ShowDeleted";
+            Chk_ShowDeleted.Size = new Size(236, 24);
+            Chk_ShowDeleted.TabIndex = 2;
+            Chk_ShowDeleted.Text = "显示已删除的点位";
+            Chk_ShowDeleted.UseVisualStyleBackColor = true;
+            Chk_ShowDeleted.CheckedChanged += Chk_ShowDeleted_CheckedChanged;
             // 
             // Lable_Points
             // 
@@ -107,6 +120,7 @@ namespace MyModbusDemo
 
         private Panel Panel_Left;
         private CheckedListBox Clb_Points;
+        private CheckBox Chk_ShowDeleted;
         private Label Lable_Points;
         private Panel Panel_Curve;
         private ScottPlot.WinForms.FormsPlot Plot_Curve;

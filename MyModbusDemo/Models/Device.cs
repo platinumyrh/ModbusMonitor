@@ -23,6 +23,9 @@ namespace MyModbusDemo.Models
 
         public List<DevicePoint> Points { get; } = new List<DevicePoint>();
 
+        // 点位增删在界面线程、遍历在采集线程，取快照和移除都要过这把锁
+        private readonly object pointsLock = new object();
+
         // 同一个连接（同一个 IP:端口 或 同一个串口）下的设备要共用一个通道
         public ModbusChannel Channel { get; }
 
@@ -30,6 +33,16 @@ namespace MyModbusDemo.Models
         public ConcurrentDictionary<DevicePoint, float> LatestValues { get; } = new ConcurrentDictionary<DevicePoint, float>();
 
         public bool IsOnline { get; set; }
+
+        // 新增的设备为 true，首轮采集跑完后置 false：新增后到第一轮之前显示"连接中"；
+        // 启动时从库里读出来的设备不算新增，没连接时就是离线
+        public bool IsNew { get; set; }
+
+        // 设备管理里停用后为 false：采集线程跳过它，界面上显示"已停用"而不是在线/离线
+        public bool Enabled { get; set; } = true;
+
+        // 数据库里 Devices 表的主键，设备管理按它写回配置
+        public int Id { get; set; }
 
         public DateTime LastCollectTime { get; set; }
 
@@ -49,6 +62,31 @@ namespace MyModbusDemo.Models
         public bool IsConnected
         {
             get { return Channel.IsConnected; }
+        }
+
+        // 采集线程和界面都只读快照，避免遍历时被设备管理页增删点位打断
+        public DevicePoint[] PointSnapshot()
+        {
+            lock (pointsLock)
+            {
+                return Points.ToArray();
+            }
+        }
+
+        public void AddPoint(DevicePoint point)
+        {
+            lock (pointsLock)
+            {
+                Points.Add(point);
+            }
+        }
+
+        public void RemovePoint(DevicePoint point)
+        {
+            lock (pointsLock)
+            {
+                Points.Remove(point);
+            }
         }
 
         public void Connect()
@@ -91,7 +129,13 @@ namespace MyModbusDemo.Models
         {
             Channel.SlaveId = SlaveId;
 
-            List<DevicePoint> sorted = new List<DevicePoint>(Points);
+            // 停用的点位不参与分块，这一轮一个请求都不发
+            List<DevicePoint> sorted = new List<DevicePoint>();
+            foreach (DevicePoint point in PointSnapshot())
+            {
+                if (point.Enabled) sorted.Add(point);
+            }
+
             sorted.Sort((a, b) => a.Address.CompareTo(b.Address));
 
             List<string> failures = new List<string>();

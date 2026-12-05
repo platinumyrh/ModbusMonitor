@@ -17,7 +17,7 @@ namespace MyModbusDemo
             get { return pollTask != null && !pollTask.IsCompleted; }
         }
 
-        public static void Start(List<Device> devices)
+        public static void Start()
         {
             if (IsRunning) return;
 
@@ -28,9 +28,15 @@ namespace MyModbusDemo
             {
                 while (!token.IsCancellationRequested)
                 {
+                    // 每轮取一份快照：设备管理页增删设备不用停采集
+                    Device[] devices = DeviceStore.Snapshot();
+
                     foreach (Device device in devices)
                     {
                         if (token.IsCancellationRequested) break;
+
+                        // 停用的设备不读：线拔了也不会超时、不报警、不写日志
+                        if (!device.Enabled) continue;
 
                         // 上一轮的状态，用来判断这轮有没有翻转
                         bool wasOnline = device.IsOnline;
@@ -69,6 +75,9 @@ namespace MyModbusDemo
 
                             LogStatusChange(device, wasOnline, lastError);
                         }
+
+                        // 首轮采集跑完就不算新增了：新增的设备在这一轮之前显示"连接中"
+                        device.IsNew = false;
                     }
 
                     // 一轮结束：满 10 秒就存一次历史采样

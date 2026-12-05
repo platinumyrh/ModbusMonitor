@@ -86,7 +86,7 @@ namespace MyModbusDemo
             // 连接成功后开始轮询
             if (ModbusHelper.IsConnected && !DevicePoller.IsRunning)
             {
-                DevicePoller.Start(DeviceStore.Devices);
+                DevicePoller.Start();
             }
         }
 
@@ -99,7 +99,7 @@ namespace MyModbusDemo
             LogManager.Write(LogType.Operation, "", "断开连接");
 
             // 采集停了就不会再有读失败来更新状态，这里手动把设备置离线
-            foreach (Device device in DeviceStore.Devices)
+            foreach (Device device in DeviceStore.Snapshot())
             {
                 device.IsOnline = false;
             }
